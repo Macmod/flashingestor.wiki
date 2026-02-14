@@ -6,7 +6,7 @@ Flashingestor uses rigid types modeled after the official BloodHound CE format, 
 # BaseADObject
 The main type that is embedded in other object types, as it contains attributes common to all objects.
 
-- `ObjectIdentifier`: Extracted from `objectSid` LDAP attribute via [entry.GetSID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L88)
+- `ObjectIdentifier`: Extracted using a three-tier fallback: first tries `objectSid` via [entry.GetSID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L88), then falls back to `objectGUID` via [entry.GetGUID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L145), and finally to the distinguished name (DN) if neither is available. Objects with `objectSid` (User, Group, Computer, Domain) use SID; objects without it (Container, OU, GPO, all PKI objects) use GUID.
 - `Aces`: Parsed from `nTSecurityDescriptor` binary attribute via [ParseBinaryACL()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/acl.go#L201), then resolved via [ResolveACETypes()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/acl.go#L188). Read [ACL-Parsing](ACL-Parsing) for more information.
 - `IsDeleted`: Extracted from `isDeleted` LDAP attribute (check for "TRUE" value)
 - `IsACLProtected`: Determined from security descriptor control flags during ACL parsing
@@ -38,11 +38,11 @@ Filter: `(objectClass=domain)`
 - `ForestRootIdentifier`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31) using forest root name from `BState().GetForestRoot()`
 
 **Properties:**
-- `Domain`: Extracted from DN via [GetDomainFromDN()](ldap/types.go#L100) and uppercased
+- `Domain`: Extracted from DN via [GetDomainFromDN()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L100) and uppercased
 - `DistinguishedName`: Uppercased DN from LDAP entry
-- `DomainSID`: Extracted from `objectSid` via [GetSID()](ldap/types.go#L88)
+- `DomainSID`: Extracted from `objectSid` via [GetSID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L88)
 - `Description`: Extracted from `description` LDAP attribute
-- `WhenCreated`: Extracted from `whenCreated` LDAP attribute, formatted via [FormatTime1()](ldap/formats.go#L121)
+- `WhenCreated`: Extracted from `whenCreated` LDAP attribute, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Same as Domain (uppercased domain name)
 - `FunctionalLevel`: Extracted from `msDS-Behavior-Version` LDAP attribute, mapped via `FUNCTIONAL_LEVELS` map
 - `HighValue`: Hardcoded `true` (all domains are high-value targets)
@@ -66,24 +66,24 @@ Filter: `(|(&(objectCategory=person)(objectClass=user))(objectClass=msDS-Managed
 - `DomainSID`: Extracted from objectSid by removing RID
 
 **Properties:**
-- `Domain`: Extracted from DN via [GetDomainFromDN()](ldap/types.go#L100)
+- `Domain`: Extracted from DN via [GetDomainFromDN()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L100)
 - `DistinguishedName`: Uppercased DN
 - `DomainSID`: Derived from `objectSid` by removing RID component
 - `Description`: Extracted from `description` LDAP attribute
-- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](ldap/formats.go#L121)
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed as `sAMAccountName@DOMAIN` (uppercased)
 - `SAMAccountName`: Extracted from `sAMAccountName` LDAP attribute
 - `IsACLProtected`: Copied from BaseADObject
-- `Sensitive`: Bit flag check on [userAccountControl](ldap/types.go#L74) (UAC & 0x00100000)
+- `Sensitive`: Bit flag check on [userAccountControl](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L74) (UAC & 0x00100000)
 - `DontReqPreauth`: Bit flag check on UAC (UAC & 0x00400000)
 - `PasswordNotReqd`: Bit flag check on UAC (UAC & 0x00000020)
 - `UnconstrainedDelegation`: Bit flag check on UAC (UAC & 0x00080000)
 - `PwdNeverExpires`: Bit flag check on UAC (UAC & 0x00010000)
 - `Enabled`: Bit flag check on UAC (!(UAC & 2))
 - `TrustedToAuth`: Bit flag check on UAC (UAC & 0x01000000)
-- `LastLogon`: Extracted from `lastLogon`, formatted via [FormatTime2()](ldap/formats.go#L134) (Windows FILETIME)
-- `LastLogonTimestamp`: Extracted from `lastLogonTimestamp`, formatted via [FormatTime2()](ldap/formats.go#L134), defaults to -1 if 0
-- `PwdLastSet`: Extracted from `pwdLastSet`, formatted via [FormatTime2()](ldap/formats.go#L134)
+- `LastLogon`: Extracted from `lastLogon`, formatted via [FormatTime2()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L134) (Windows FILETIME)
+- `LastLogonTimestamp`: Extracted from `lastLogonTimestamp`, formatted via [FormatTime2()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L134), defaults to -1 if 0
+- `PwdLastSet`: Extracted from `pwdLastSet`, formatted via [FormatTime2()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L134)
 - `ServicePrincipalNames`: Extracted from `servicePrincipalName` multi-value LDAP attribute
 - `HasSPN`: Computed as `len(ServicePrincipalNames) > 0`
 - `DisplayName`: Extracted from `displayName` LDAP attribute
@@ -117,7 +117,7 @@ Filter: `(objectClass=group)`
 - `DistinguishedName`: Uppercased DN
 - `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](ldap/formats.go#L121)
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed as `sAMAccountName@DOMAIN` (uppercased)
 - `SAMAccountName`: Extracted from `sAMAccountName` LDAP attribute
 - `IsACLProtected`: Copied from BaseADObject
@@ -143,7 +143,7 @@ Filter: `(&(!(objectClass=groupPolicyContainer))(objectClass=container))`
 - `DistinguishedName`: Uppercased DN
 - `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](ldap/formats.go#L121)
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `name` or `cn` LDAP attribute + `@DOMAIN` (uppercased)
 - `HighValue`: Hardcoded `false`
 - `IsACLProtected`: Copied from BaseADObject
@@ -156,7 +156,7 @@ Certain containers are filtered out via [IsFilteredContainer()](https://github.c
 
 Built by [BuildOUFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/ou.go#L10) from OU LDAP entries.
 
-Filter: TODO
+Filter: `(objectClass=organizationalUnit)`
 
 **Base attributes:**
 - `Links`: GPO links parsed from `gPLink` LDAP attribute via [parseGPLinkString()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L149), resolved via [MemberCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L34)
@@ -189,7 +189,7 @@ Filter: TODO
 
 Built by [BuildGPOFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/gpo.go#L10) from GPO LDAP entries.
 
-Filter: TODO
+Filter: `(objectCategory=groupPolicyContainer)`
 
 **Properties:**
 - `Domain`: Extracted from DN
@@ -206,9 +206,9 @@ Filter: TODO
 
 # CertTemplate
 
-Built by [BuildCertTemplateFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/certtemplate.go#L176) from certificate template LDAP entries.
+Built by [BuildCertTemplateFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/certtemplate.go#L176) from certificate template LDAP entries found in the Configuration partition.
 
-Filter: TODO
+Filter: `(objectClass=pKICertificateTemplate)` (applied during conversion from Configuration partition entries collected with `(objectClass=*)`)
 
 **Properties:**
 - `Domain`: Extracted from DN
@@ -247,19 +247,20 @@ Filter: TODO
 
 # EnterpriseCA
 
-Built by [BuildEnterpriseCAFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/enterpriseca.go#L6) from enterprise CA LDAP entries.
+Built by [BuildEnterpriseCAFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/enterpriseca.go#L6) from enterprise CA LDAP entries found in the Configuration partition.
 
-Filter: TODO
+Filter: `(objectClass=pKIEnrollmentService)` (applied during conversion from Configuration partition entries collected with `(objectClass=*)`)
 
 **Base attributes:**
-- `HostingComputer`<sup>(REMOTE)</sup>: Populated during remote collection phase (not from LDAP)
+- `HostingComputer`<sup>(REMOTE)</sup>: Resolved by querying the CA's `dNSHostName` attribute and performing DNS resolution to find the hosting server
 - `CARegistryData`<sup>(REMOTE)</sup>: Populated during remote collection via WINREG RPC (CARegistry method)
-  - `CASecurity`: ACEs read from `HKLM\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration\<CAName>\Security`
-  - `EnrollmentAgentRestrictions`: Read from CA registry
-  - `IsUserSpecifiesSanEnabled`: Read from CA registry
-  - `IsRoleSeparationEnabled`: Read from CA registry
-- `EnabledCertTemplates`: Resolved from `certificateTemplates` multi-value attribute via [CertTemplateCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L41)
-- `HttpEnrollmentEndpoints`<sup>(REMOTE)</sup>: Populated during remote collection (CertServices method) via HTTP probes
+  - Registry paths under `HKLM\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration\<CAName>\*`
+  - `CASecurity`: ACEs read from `Security` registry value
+  - `EnrollmentAgentRestrictions`: Read from CA-specific registry configuration
+  - `IsUserSpecifiesSanEnabled`: Read from `EditFlags` registry value
+  - `IsRoleSeparationEnabled`: Read from CA configuration registry
+- `EnabledCertTemplates`: Resolved from `certificateTemplates` multi-value attribute via [CertTemplateCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L41) (indexed by domain+template CN)
+- `HttpEnrollmentEndpoints`<sup>(REMOTE)</sup>: Populated during remote collection (CertServices method) via HTTP/HTTPS probes to web enrollment endpoints (`/certsrv/`, `/ADPolicyProvider_CEP_*/service.svc`) testing for NTLM authentication vulnerabilities (ESC8) and channel binding requirements
 
 **Properties:**
 - `Domain`: Extracted from DN
@@ -276,17 +277,19 @@ Filter: TODO
 - `CertChain`: Parsed certificate chain from `cACertificate`
 - `HasBasicConstraints`: Parsed from certificate basic constraints extension
 - `BasicConstraintPathLength`: Extracted from certificate basic constraints
-- `CASecurityCollected`<sup>(REMOTE)</sup>: Set to true if `CARegistryData.CASecurity.Collected` is true (populated during remote collection)
-- `EnrollmentAgentRestrictionsCollected`: Set to true if registry data collected
-- `IsUserSpecifiesSanEnabledCollected`: Set to true if registry data collected
-- `RoleSeparationEnabledCollected`: Set to true if registry data collected
+- `CASecurityCollected`: Boolean flag indicating whether CASecurity data was successfully collected during remote collection
+- `EnrollmentAgentRestrictionsCollected`: Boolean flag indicating whether EnrollmentAgentRestrictions data was successfully collected during remote collection
+- `IsUserSpecifiesSanEnabledCollected`: Boolean flag indicating whether IsUserSpecifiesSanEnabled data was successfully collected during remote collection
+- `RoleSeparationEnabledCollected`: Boolean flag indicating whether RoleSeparationEnabled data was successfully collected during remote collection
 - `UnresolvedPublishedTemplates`: Array of template CNs from `certificateTemplates` that couldn't be resolved via `CertTemplateCache`
 - `DoesAnyAceGrantOwnerRights`: Computed from ACE list
 - `DoesAnyInheritedAceGrantOwnerRights`: Computed from ACE list
 
 # RootCA
 
-Built by [BuildRootCAFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/rootca.go#L6) from root CA LDAP entries in the RootCA container.
+Built by [BuildRootCAFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/rootca.go#L6) from root CA LDAP entries in the Configuration partition.
+
+Filter: `(objectClass=certificationAuthority)` (applied during conversion from Configuration partition entries collected with `(objectClass=*)`)
 
 **Base attributes:**
 - `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
@@ -308,7 +311,9 @@ Built by [BuildRootCAFromEntry()](https://github.com/Macmod/flashingestor/tree/m
 
 # AIACA
 
-Built by [BuildAIACAFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/aiaca.go#L6) from Authority Information Access CA LDAP entries.
+Built by [BuildAIACAFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/aiaca.go#L6) from Authority Information Access CA LDAP entries found in the Configuration partition.
+
+Filter: `(objectClass=certificationAuthority)` with additional filtering for AIA-specific attributes (applied during conversion from Configuration partition entries collected with `(objectClass=*)`)
 
 **Properties:**
 - `Domain`: Extracted from DN
@@ -329,9 +334,9 @@ Built by [BuildAIACAFromEntry()](https://github.com/Macmod/flashingestor/tree/ma
 
 # IssuancePolicy
 
-Built by [BuildIssuancePolicyFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/issuancepolicy.go#L6) from issuance policy LDAP entries.
+Built by [BuildIssuancePolicyFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/issuancepolicy.go#L6) from issuance policy LDAP entries found in the Configuration partition.
 
-Filter: TODO
+Filter: `(objectClass=msPKI-Enterprise-Oid)` (applied during conversion from Configuration partition entries collected with `(objectClass=*)`)
 
 **Base attributes:**
 - `GroupLink`: Resolved `TypedPrincipal` from `msPKI-OID-Group-Link` DN via [MemberCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L34)
@@ -351,7 +356,9 @@ Filter: TODO
 
 # NTAuthStore
 
-Built by [BuildNTAuthStoreFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/ntauthstore.go#L13) from NTAuthStore LDAP entry in the configuration partition.
+Built by [BuildNTAuthStoreFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/ntauthstore.go#L13) from NTAuthStore LDAP entry in the Configuration partition.
+
+Filter: `(objectClass=certificationAuthority)` at specific DN `CN=NTAuthCertificates,CN=Public Key Services,CN=Services,CN=Configuration` (applied during conversion from Configuration partition entries collected with `(objectClass=*)`)
 
 **Base attributes:**
 - `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
@@ -371,7 +378,7 @@ Built by [BuildNTAuthStoreFromEntry()](https://github.com/Macmod/flashingestor/t
 
 Built by [BuildComputerFromEntry()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/computer.go#L11) from computer LDAP entries.
 
-Filter: TODO
+Filter: `(&(sAMAccountType=805306369)(!(objectClass=msDS-GroupManagedServiceAccount))(!(objectClass=msDS-ManagedServiceAccount)))` (excludes gMSA/MSA accounts which are collected as Users)
 
 **Base attributes:**
 - `DomainSID`: Derived from objectSid
@@ -379,22 +386,22 @@ Filter: TODO
 - `AllowedToDelegate`: Resolved from `msDS-AllowedToDelegateTo` via [ResolveSpn()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L118)
 - `UnconstrainedDelegation`: Copied from Properties
 - `PrimaryGroupSID`: Constructed from domain SID + `primaryGroupID`
-- `LocalGroups`<sup>(REMOTE)</sup>: Populated during remote collection (LocalGroups method) via SAMR RPC
-- `Sessions`<sup>(REMOTE)</sup>: Populated during remote collection (Sessions method) via SRVS RPC
-- `PrivilegedSessions`<sup>(REMOTE)</sup>: Subset of Sessions filtered for privileged accounts
-- `RegistrySessions`<sup>(REMOTE)</sup>: Populated during remote collection (RegSessions method) via WINREG RPC reading HKEY_USERS
+- `LocalGroups`<sup>(REMOTE)</sup>: Populated during remote collection (LocalGroups method) via SAMR RPC (`SamrEnumerateAliasesInDomain`, `SamrGetMembersInAlias`) with SID translation via LSAT RPC (`LsatLookupSids`)
+- `Sessions`<sup>(REMOTE)</sup>: Populated during remote collection (Sessions method) via SRVS RPC (`NetSessionEnum`) retrieving active network sessions. Performs DNS reverse lookups for source IPs and resolves usernames via [SamCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L37) (indexed by domain+sAMAccountName)
+- `PrivilegedSessions`<sup>(REMOTE)</sup>: Populated during remote collection (loggedon method) via WKSSVC RPC (`NetWkstaUserEnum`) retrieving currently logged-on users. Uses [NetBIOSDomainCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L33) for domain resolution and [SamCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L37) for user resolution
+- `RegistrySessions`<sup>(REMOTE)</sup>: Populated during remote collection (RegSessions method) via WINREG RPC enumerating subkeys under `HKEY_USERS` (each subkey represents a user SID with loaded registry hive)
 - `HasSIDHistory`: Resolved from `sIDHistory` via [ResolveSID()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L30)
-- `Status`<sup>(REMOTE)</sup>: Populated during remote collection (connectivity check)
-- `UserRights`<sup>(REMOTE)</sup>: Populated during remote collection (UserRights method) via LSA RPC
+- `Status`<sup>(REMOTE)</sup>: Populated when availability checks fail before remote collection; contains connectivity status (Connectable: bool) and error message details
+- `UserRights`<sup>(REMOTE)</sup>: Populated during remote collection (UserRights method) via LSAD RPC (`LsaEnumerateAccountsWithUserRight`) querying `SeRemoteInteractiveLogonRight` privilege. Uses LSAT RPC for SID translation and WellKnown SID handling
 - `DumpSMSAPassword`: Resolved from `msDS-HostServiceAccount` multi-value attribute via [MemberCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L34)
-- `DCRegistryData`<sup>(REMOTE)</sup>: Populated during remote collection (DCRegistry method) for domain controllers
-  - `CertificateMappingMethods`: Read from DC registry
-  - `StrongCertificateBindingEnforcement`: Read from DC registry
-  - `VulnerableNetlogonSecurityDescriptor`: Read from DC registry
-- `NTLMRegistryData`<sup>(REMOTE)</sup>: Populated during remote collection (NTLMRegistry method) via WINREG RPC
-- `IsWebClientRunning`<sup>(REMOTE)</sup>: Populated during remote collection (WebClient method) via DAV RPC SERVICE pipe
+- `DCRegistryData`<sup>(REMOTE)</sup>: Populated during remote collection (DCRegistry method) for domain controllers reading registry values:
+  - `CertificateMappingMethods`: `HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\Schannel\CertificateMappingMethods`
+  - `StrongCertificateBindingEnforcement`: `HKLM\SYSTEM\CurrentControlSet\Services\Kdc\StrongCertificateBindingEnforcement`
+  - `VulnerableNetlogonSecurityDescriptor`: `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters\VulnerableChannelAllowList`
+- `NTLMRegistryData`<sup>(REMOTE)</sup>: Populated during remote collection (NTLMRegistry method) via WINREG RPC reading NTLM configuration from `HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0\*` (RestrictSendingNtlmTraffic, NtlmMinClientSec, LmCompatibilityLevel, ClientAllowedNTLMServers, etc.)
+- `IsWebClientRunning`<sup>(REMOTE)</sup>: Populated during remote collection (WebClient method) by attempting to connect to the named pipe `DAV RPC SERVICE` on the `IPC$` share via SMB. Success indicates WebClient service is running
 - `IsDC`: Copied from Properties
-- `SMBInfo`<sup>(REMOTE)</sup>: Populated during remote collection (SMBInfo method) via WINREG RPC
+- `SMBInfo`<sup>(REMOTE)</sup>: Populated during remote collection (SMBInfo method) via WINREG RPC reading signing requirement registry value
 
 **Properties:**
 - `Domain`: Extracted from DN
@@ -404,7 +411,7 @@ Filter: TODO
 - `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
 - `Name`: Constructed from `dNSHostName`, falls back to `sAMAccountName` (minus $) + `.DOMAIN`, then `cn` or `name` (uppercased)
 - `SAMAccountName`: Extracted from `sAMAccountName` LDAP attribute
-- `HasLAPS`: Checked via [entry.HasLAPS()](ldap/types.go#L70) (presence of `ms-Mcs-AdmPwd` or `msLAPS-Password` attributes)
+- `HasLAPS`: Checked via [entry.HasLAPS()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L70) (presence of `ms-Mcs-AdmPwd` or `msLAPS-Password` attributes)
 - `IsACLProtected`: Copied from BaseADObject
 - `AdminSDHolderProtected`: Computed by comparing security descriptor hash with AdminSDHolder hash
 - `Enabled`: Bit flag check on `userAccountControl` (!(UAC & 2))
@@ -419,19 +426,19 @@ Filter: TODO
 - `PasswordExpired`: Bit flag check on UAC (UAC & 0x00800000)
 - `SupportedEncryptionTypes`: Parsed from `msDS-SupportedEncryptionTypes` via [ConvertEncryptionTypes()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/computer.go#L178) (DES, RC4, AES128, AES256)
 - `AdminCount`: Extracted from `adminCount` (check for != "0")
-- `LastLogon`: Extracted from `lastLogon`, formatted via `FormatTime2()`
-- `LastLogonTimestamp`: Extracted from `lastLogonTimestamp`, formatted via `FormatTime2()`, defaults to -1 if "0"
-- `PwdLastSet`: Extracted from `pwdLastSet`, formatted via `FormatTime2()`
+- `LastLogon`: Extracted from `lastLogon`, formatted via [FormatTime2()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L134)
+- `LastLogonTimestamp`: Extracted from `lastLogonTimestamp`, formatted via [FormatTime2()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L134), defaults to -1 if "0"
+- `PwdLastSet`: Extracted from `pwdLastSet`, formatted via [FormatTime2()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L134)
 - `ServicePrincipalNames`: Extracted from `servicePrincipalName` multi-value attribute
 - `Email`: Extracted from `mail` LDAP attribute
 - `UserAccountControl`: Raw UAC value as int64
 - `OperatingSystem`: Constructed from `operatingSystem` + `operatingSystemServicePack` (if present)
 - `SIDHistory`: Extracted from `sIDHistory` multi-value attribute
-- `ObjectGUID`: Extracted from `objectGUID` via [entry.GetGUID()](ldap/types.go#L145)
+- `ObjectGUID`: Extracted from `objectGUID` via [entry.GetGUID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L145)
 - `AllowedToDelegate`: Extracted from `msDS-AllowedToDelegateTo` multi-value attribute
-- `LdapAvailable`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method)
-- `LdapsAvailable`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method)
-- `LdapSigning`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method)
-- `LdapsEpa`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method)
+- `LdapAvailable`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method) - port check on TCP 389
+- `LdapsAvailable`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method) - port check on TCP 636
+- `LdapSigning`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method) - tests LDAP authentication to determine if signing is required (checks for "Strong Auth Required" error)
+- `LdapsEpa`<sup>(REMOTE)</sup>: Populated during remote collection (LdapServices method) - tests LDAPS authentication with channel binding disabled to determine if *Extended Protection for Authentication* is required (checks for error code 0x80090346)
 - `DoesAnyAceGrantOwnerRights`: Computed from ACE list
 - `DoesAnyInheritedAceGrantOwnerRights`: Computed from ACE list
