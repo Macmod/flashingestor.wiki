@@ -1,5 +1,3 @@
-# Welcome to FlashIngestor
-
 FlashIngestor is a Terminal User Interface (TUI) for Active Directory collection compatible with BloodHound Community Edition.
 
 ---
