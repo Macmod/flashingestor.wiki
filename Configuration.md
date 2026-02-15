@@ -1,22 +1,7 @@
-# Configuration
-
 FlashIngestor is configured through a combination of command-line arguments and a YAML configuration file (`config.yaml`). This page describes all available configuration options organized by category.
 
 > [!NOTE]
 > If `config.yaml` is not present in the current directory or the path specified via `--config`, FlashIngestor will use built-in defaults (hardcoded in [config/fallback.go](https://github.com/Macmod/flashingestor/tree/main/config/fallback.go)).
-
----
-
-# Table of Contents
-- [Command-Line Arguments](#command-line-arguments)
-  - [Basic Settings](#basic-settings)
-  - [Authentication (Ingestion)](#authentication-ingestion)
-  - [Authentication (Remote Collection)](#authentication-remote-collection)
-  - [LDAP Connection](#ldap-connection)
-- [Configuration File (config.yaml)](#configuration-file-configyaml)
-  - [Ingestion Settings](#ingestion-settings)
-  - [Remote Collection Settings](#remote-collection-settings)
-  - [Conversion Settings](#conversion-settings)
 
 ---
 
