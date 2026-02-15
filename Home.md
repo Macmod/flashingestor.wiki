@@ -6,7 +6,7 @@ FlashIngestor is a Terminal User Interface (TUI) for Active Directory collection
 
 | Page | Description |
 |------|-------------|
-| [Interface](Interface) | Complete TUI guide: keybindings, navigation, progress indicators |
+| [Interface](Interface) | Complete guide on how to use the TUI |
 | [Configuration](Configuration) | All command-line arguments and config.yaml options |
 | [Authentication](Authentication) | Supported auth methods and limitations |
 | [Object-Model](Object-Model) | Attributes filled for each AD object type |
