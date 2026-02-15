@@ -89,7 +89,7 @@ go build ./cmd/ingest2json
 
 ## 🔗 External Resources
 
-- [BloodHound Documentation](https://bloodhound.readthedocs.io/)
+- [BloodHound Documentation](https://bloodhound.specterops.io/home)
 - [SharpHound](https://github.com/SpecterOps/SharpHound) - Official C# collector
 - [BloodHound.py](https://github.com/dirkjanm/BloodHound.py) - Python-based collector by [dirkjanm](https://github.com/dirkjanm)
 - [rusthound-ce](https://github.com/g0h4n/RustHound-CE) - Rust-based collector by [g0h4n](https://github.com/g0h4n)
