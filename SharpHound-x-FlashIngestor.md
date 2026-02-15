@@ -2,19 +2,20 @@ FlashIngestor is in no way a replacement for SharpHound, as that's the de-facto 
 
 # Collection Methods
 
-> [!NOTE]
-> **Method Groups**: SharpHound organizes methods into predefined groups:
-> - `LocalGroups`: DCOM, RDP, LocalAdmin, PSRemote
-> - `Default`: Group, Session, Trusts, ACL, ObjectProps, LocalGroups (LocalAdmin, RDP, DCOM, PSRemote), SPNTargets, Container, CertServices, LdapServices, SmbInfo, WebClientService
-> - `All`: Default + LoggedOn, GPOLocalGroup, UserRights, CARegistry, DCRegistry, NTLMRegistry
-> - `DCOnly`: ACL, Container, Group, ObjectProps, Trusts, GPOLocalGroup, CertServices
-> - `ComputerOnly`: LocalGroups, Session, UserRights, CARegistry, DCRegistry, WebClientService, SmbInfo, NTLMRegistry
-> 
-> FlashIngestor uses a different approach:
-> * LDAP-based collections (`DCOnly` with exception of `GPOLocalGroup` and `CertServices`) are performed in the `Ingestion` step by a predefined set of queries customizable via `config.yaml`.
-> * All other methods are performed in the `Remote Collection` step and individually toggled in the `methods` section of `config.yaml`.
+SharpHound organizes methods into predefined groups:
 
-### Remote Collection Methods
+- `LocalGroups`: DCOM, RDP, LocalAdmin, PSRemote
+- `Default`: Group, Session, Trusts, ACL, ObjectProps, LocalGroups (LocalAdmin, RDP, DCOM, PSRemote), SPNTargets, Container, CertServices, LdapServices, SmbInfo, WebClientService
+- `All`: Default + LoggedOn, GPOLocalGroup, UserRights, CARegistry, DCRegistry, NTLMRegistry
+- `DCOnly`: ACL, Container, Group, ObjectProps, Trusts, GPOLocalGroup, CertServices
+- `ComputerOnly`: LocalGroups, Session, UserRights, CARegistry, DCRegistry, WebClientService, SmbInfo, NTLMRegistry
+
+FlashIngestor uses a different approach:
+
+* LDAP-based collections (`DCOnly` with exception of `GPOLocalGroup` and `CertServices`) are performed in the `Ingestion` step by a predefined set of queries customizable via `config.yaml`.
+* All other methods are performed in the `Remote Collection` step and individually toggled in the `methods` section of `config.yaml`.
+
+Supported methods:
 
 | SharpHound Method | FlashIngestor Equivalent | SharpHound Implementation | FlashIngestor Implementation |
 |-------------------|--------------------------|---------------------------|------------------------------|
