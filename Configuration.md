@@ -75,11 +75,10 @@ These flags control authentication for the LDAP ingestion step. At minimum, you 
 | `--key` | string | Path to PEM private key file for certificate-based authentication. |
 | `-k`, `--kerberos` | bool | Force Kerberos authentication instead of NTLM. |
 
-
----
-
 > [!WARNING]
 > When using Kerberos or certificates for ingestion, only DCs of the **same domain** as the user will be enumerated. Cross-domain ingestion requires NTLM (password/hash).
+
+---
 
 ## Authentication (Remote Collection)
 
