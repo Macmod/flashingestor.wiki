@@ -4,8 +4,10 @@ Flashingestor uses rigid types modeled after the official BloodHound CE format, 
 > `Attribute`<sup>(REMOTE)</sup>: indicates attributes populated during remote collection only and merged during the conversion step.
 
 # BaseADObject
+
 The main type that is embedded in other object types, as it contains attributes common to all objects.
 
+**Attributes:**
 - `ObjectIdentifier`: Extracted using a three-tier fallback: first tries `objectSid` via [entry.GetSID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L88), then falls back to `objectGUID` via [entry.GetGUID()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L145), and finally to the distinguished name (DN) if neither is available. Objects with `objectSid` (User, Group, Computer, Domain) use SID; objects without it (Container, OU, GPO, all PKI objects) use GUID.
 - `Aces`: Parsed from `nTSecurityDescriptor` binary attribute via [ParseBinaryACL()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/acl.go#L201), then resolved via [ResolveACETypes()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/acl.go#L188). Read [ACL-Parsing](ACL-Parsing) for more information.
 - `IsDeleted`: Extracted from `isDeleted` LDAP attribute (check for "TRUE" value)
@@ -63,7 +65,7 @@ Filter: `(|(&(objectCategory=person)(objectClass=user))(objectClass=msDS-Managed
 - `PrimaryGroupSID`: Constructed from domain SID + `primaryGroupID` LDAP attribute
 - `HasSIDHistory`: Array of principals from `sIDHistory`, resolved via [ResolveSID()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L30)
 - `SPNTargets`: Parsed from `servicePrincipalName`, filtering for MSSQL SPNs to create SQLAdmin privileges
-- `DomainSID`: Extracted from objectSid by removing RID
+- `DomainSID`: Extracted from `objectSid` by removing RID
 
 **Properties:**
 - `Domain`: Extracted from DN via [GetDomainFromDN()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L100)
@@ -175,9 +177,9 @@ Filter: `(objectClass=organizationalUnit)`
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache`
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `name` or `ou` LDAP attribute + `@DOMAIN` (uppercased)
 - `IsACLProtected`: Copied from BaseADObject
 - `HighValue`: Hardcoded `false`
@@ -194,9 +196,9 @@ Filter: `(objectCategory=groupPolicyContainer)`
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache`
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `displayName` LDAP attribute + `@DOMAIN` (uppercased)
 - `IsACLProtected`: Copied from BaseADObject
 - `GPCPath`: Extracted from `gPCFileSysPath` LDAP attribute (uppercased), points to SYSVOL location
@@ -213,9 +215,9 @@ Filter: `(objectClass=pKICertificateTemplate)` (applied during conversion from C
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache`
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Extracted from `name` LDAP attribute
 - `ValidityPeriod`: Parsed from `pKIExpirationPeriod` binary attribute via [ConvertPKIPeriod()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/certtemplate.go#L321) (converts 100-nanosecond intervals to human-readable)
 - `RenewalPeriod`: Parsed from `pKIOverlapPeriod` binary attribute via [ConvertPKIPeriod()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/certtemplate.go#L321)
@@ -260,14 +262,17 @@ Filter: `(objectClass=pKIEnrollmentService)` (applied during conversion from Con
   - `IsUserSpecifiesSanEnabled`: Read from `EditFlags` registry value
   - `IsRoleSeparationEnabled`: Read from CA configuration registry
 - `EnabledCertTemplates`: Resolved from `certificateTemplates` multi-value attribute via [CertTemplateCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L41) (indexed by domain+template CN)
-- `HttpEnrollmentEndpoints`<sup>(REMOTE)</sup>: Populated during remote collection (CertServices method) via HTTP/HTTPS probes to web enrollment endpoints (`/certsrv/`, `/ADPolicyProvider_CEP_*/service.svc`) testing for NTLM authentication vulnerabilities (ESC8) and channel binding requirements
+- `HttpEnrollmentEndpoints`<sup>(REMOTE)</sup>: Populated during remote collection (CertServices method) via HTTP/HTTPS probes to web enrollment endpoints
+  - Endpoints tested: `/certsrv/`, `/ADPolicyProvider_CEP_*/service.svc`
+  - Tests for NTLM authentication vulnerabilities (ESC8)
+  - Checks channel binding requirements
 
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache`
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `name` LDAP attribute + `@DOMAIN`
 - `CAName`: Extracted from `name` LDAP attribute
 - `DNSHostname`: Extracted from `dNSHostName` LDAP attribute
@@ -297,9 +302,9 @@ Filter: `(objectClass=certificationAuthority)` (applied during conversion from C
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache` using domain name from DN
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31) using domain name from DN
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `name` LDAP attribute + `@DOMAIN`
 - `CertThumbprint`: Parsed from `cACertificate` binary attribute via [parseCACertificate()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L192) (SHA1 hash)
 - `CertName`: Extracted from certificate subject
@@ -318,13 +323,13 @@ Filter: `(objectClass=certificationAuthority)` with additional filtering for AIA
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache`
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `name` LDAP attribute + `@DOMAIN`
 - `CrossCertificatePair`: Raw binary data from `crossCertificatePair` LDAP attribute
 - `HasCrossCertificatePair`: Boolean check if `crossCertificatePair` has data
-- `CertThumbprint`: Parsed from `cACertificate` binary attribute (SHA1 hash)
+- `CertThumbprint`: Parsed from `cACertificate` binary attribute via [parseCACertificate()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L192) (SHA1 hash)
 - `CertName`: Extracted from certificate subject
 - `CertChain`: Parsed certificate chain
 - `HasBasicConstraints`: Parsed from certificate basic constraints extension
@@ -344,9 +349,9 @@ Filter: `(objectClass=msPKI-Enterprise-Oid)` (applied during conversion from Con
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache`
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31)
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `displayName` or `cn` LDAP attribute + `@DOMAIN`
 - `DisplayName`: Extracted from `displayName` LDAP attribute
 - `CertTemplateOID`: Extracted from `msPKI-Cert-Template-OID` LDAP attribute
@@ -366,9 +371,9 @@ Filter: `(objectClass=certificationAuthority)` at specific DN `CN=NTAuthCertific
 **Properties:**
 - `Domain`: Extracted from DN
 - `DistinguishedName`: Uppercased DN
-- `DomainSID`: Retrieved from `DomainSIDCache` using domain name from DN
+- `DomainSID`: Retrieved from [DomainSIDCache](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderstate.go#L31) using domain name from DN
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `name` LDAP attribute + `@DOMAIN`
 - `CertThumbprints`: Array of SHA1 thumbprints parsed from `cACertificate` multi-value binary attribute via `x509.ParseCertificate()`
 - `DoesAnyAceGrantOwnerRights`: Computed from ACE list
@@ -381,7 +386,7 @@ Built by [BuildComputerFromEntry()](https://github.com/Macmod/flashingestor/tree
 Filter: `(&(sAMAccountType=805306369)(!(objectClass=msDS-GroupManagedServiceAccount))(!(objectClass=msDS-ManagedServiceAccount)))` (excludes gMSA/MSA accounts which are collected as Users)
 
 **Base attributes:**
-- `DomainSID`: Derived from objectSid
+- `DomainSID`: Derived from `objectSid`
 - `AllowedToAct`: Parsed from `msDS-AllowedToActOnBehalfOfOtherIdentity` binary security descriptor via [ParseBinaryACL()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/acl.go#L201), filtering for GenericAll rights
 - `AllowedToDelegate`: Resolved from `msDS-AllowedToDelegateTo` via [ResolveSpn()](https://github.com/Macmod/flashingestor/tree/main/bloodhound/builder/builderhelpers.go#L118)
 - `UnconstrainedDelegation`: Copied from Properties
@@ -398,7 +403,8 @@ Filter: `(&(sAMAccountType=805306369)(!(objectClass=msDS-GroupManagedServiceAcco
   - `CertificateMappingMethods`: `HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\Schannel\CertificateMappingMethods`
   - `StrongCertificateBindingEnforcement`: `HKLM\SYSTEM\CurrentControlSet\Services\Kdc\StrongCertificateBindingEnforcement`
   - `VulnerableNetlogonSecurityDescriptor`: `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters\VulnerableChannelAllowList`
-- `NTLMRegistryData`<sup>(REMOTE)</sup>: Populated during remote collection (NTLMRegistry method) via WINREG RPC reading NTLM configuration from `HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0\*` (RestrictSendingNtlmTraffic, NtlmMinClientSec, LmCompatibilityLevel, ClientAllowedNTLMServers, etc.)
+- `NTLMRegistryData`<sup>(REMOTE)</sup>: Populated during remote collection (NTLMRegistry method) via WINREG RPC reading NTLM configuration from `HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0\*`
+  - Examples: `RestrictSendingNtlmTraffic`, `NtlmMinClientSec`, `LmCompatibilityLevel`, `ClientAllowedNTLMServers`
 - `IsWebClientRunning`<sup>(REMOTE)</sup>: Populated during remote collection (WebClient method) by attempting to connect to the named pipe `DAV RPC SERVICE` on the `IPC$` share via SMB. Success indicates WebClient service is running
 - `IsDC`: Copied from Properties
 - `SMBInfo`<sup>(REMOTE)</sup>: Populated during remote collection (SMBInfo method) via WINREG RPC reading signing requirement registry value
@@ -408,7 +414,7 @@ Filter: `(&(sAMAccountType=805306369)(!(objectClass=msDS-GroupManagedServiceAcco
 - `DistinguishedName`: Uppercased DN
 - `DomainSID`: Derived from `objectSid` by removing RID
 - `Description`: Extracted from `description`
-- `WhenCreated`: Extracted from `whenCreated`, formatted via `FormatTime1()`
+- `WhenCreated`: Extracted from `whenCreated`, formatted via [FormatTime1()](https://github.com/Macmod/flashingestor/tree/main/ldap/formats.go#L121)
 - `Name`: Constructed from `dNSHostName`, falls back to `sAMAccountName` (minus $) + `.DOMAIN`, then `cn` or `name` (uppercased)
 - `SAMAccountName`: Extracted from `sAMAccountName` LDAP attribute
 - `HasLAPS`: Checked via [entry.HasLAPS()](https://github.com/Macmod/flashingestor/tree/main/ldap/types.go#L70) (presence of `ms-Mcs-AdmPwd` or `msLAPS-Password` attributes)
