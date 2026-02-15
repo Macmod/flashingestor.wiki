@@ -212,7 +212,7 @@ remote_collection:
 
 ### Methods
 
-Each method corresponds to a specific type of remote data collection. Toggle methods based on your objectives and environment constraints. For detailed information about each method, see [SharpHound-x-FlashIngestor]](https://github.com/Macmod/flashingestor/wiki/SharpHound-x-FlashIngestor#collection-methods).
+Each method corresponds to a specific type of remote data collection. Toggle methods based on your objectives and environment constraints. For detailed information about each method, see [SharpHound-x-FlashIngestor](https://github.com/Macmod/flashingestor/wiki/SharpHound-x-FlashIngestor#collection-methods).
 
 ### Availability Checks
 
