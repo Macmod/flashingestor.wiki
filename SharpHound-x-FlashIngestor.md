@@ -23,7 +23,7 @@ FlashIngestor is in no way a replacement for SharpHound, as that's the de-facto 
 | **Session** | ✅ `sessions` | Uses MS-SRVS (NetSessionEnum) to enumerate active sessions. | Equivalent. |
 | **LoggedOn** | ✅ `loggedon` | Uses MS-WKST (NetWkstaUserEnum) to enumerate logged-on users. | Equivalent. |
 | **LoggedOn** + no `--skipregistryloggedon` | ✅ `regsessions` | Uses MS-RRP to read `HKEY_USERS` hive to identify logged-on users via loaded user profiles. Alternative session detection mechanism. | Equivalent. |
-| **UserRights** | ✅ `userrights` | Uses MS-LSAD (LsaEnumerateAccountsWithUserRight, LsaEnumerateAccountRights). | Equivalent. |
+| **UserRights** | ✅ `userrights` | Uses MS-LSAD (LsaEnumerateAccountsWithUserRight). | Equivalent. |
 | **NTLMRegistry** | ✅ `ntlmregistry` | MS-RRP to read `HKLM\SYSTEM\CurrentControlSet\Control\Lsa` for NTLM restrictions, audit settings, and authentication policies. | Equivalent. |
 | **CARegistry** | ✅ `caregistry` | Uses MS-RRP to read `HKLM\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration`. Collects enrollment endpoints and CA setting. | Equivalent. |
 | **DCRegistry** | ✅ `dcregistry` | MS-RRP reading DC-specific registry keys including LSA settings, certificate mappings, and DC configuration. | Equivalent. |
