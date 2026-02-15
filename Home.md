@@ -17,7 +17,7 @@ FlashIngestor is a Terminal User Interface (TUI) for Active Directory collection
 
 ---
 
-## 🔄 Three-Step Workflow
+## 🔄 Workflow
 
 FlashIngestor separates collection into independent steps:
 

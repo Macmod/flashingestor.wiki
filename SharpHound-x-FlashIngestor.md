@@ -14,6 +14,27 @@ FlashIngestor is in no way a replacement for SharpHound, as that's the de-facto 
 > * LDAP-based collections (`DCOnly` with exception of `GPOLocalGroup` and `CertServices`) are performed in the `Ingestion` step by a predefined set of queries customizable via `config.yaml`.
 > * All other methods are performed in the `Remote Collection` step and individually toggled in the `methods` section of `config.yaml`.
 
+### Remote Collection Methods
+
+| SharpHound Method | FlashIngestor Equivalent | SharpHound Implementation | FlashIngestor Implementation |
+|-------------------|--------------------------|---------------------------|------------------------------|
+| **LocalGroups** | ✅ `localgroups` | Uses MS-SAMR (SamrConnect → EnumerateDomainsInSAMServer → OpenDomain → EnumerateAliasesInDomain → OpenAlias → GetMembersInAlias). For DCs, only enumerates Builtin domain. Uses MS-LSAT (LsaLookupSids) to resolve local object names. | Equivalent. |
+| **GPOLocalGroup** | ✅ `gpolocalgroup` | Uses SMB to read GPO files from SYSVOL. Parses Groups.xml and GptTmpl.inf to compute effective enforced group memberships. | Equivalent. |
+| **Session** | ✅ `sessions` | Uses MS-SRVS (NetSessionEnum) to enumerate active sessions. | Equivalent. |
+| **LoggedOn** | ✅ `loggedon` | Uses MS-WKST (NetWkstaUserEnum) to enumerate logged-on users. | Equivalent. |
+| **LoggedOn** + no `--skipregistryloggedon` | ✅ `regsessions` | Uses MS-RRP to read `HKEY_USERS` hive to identify logged-on users via loaded user profiles. Alternative session detection mechanism. | Equivalent. |
+| **UserRights** | ✅ `userrights` | Uses MS-LSAD (LsaEnumerateAccountsWithUserRight, LsaEnumerateAccountRights). | Equivalent. |
+| **NTLMRegistry** | ✅ `ntlmregistry` | MS-RRP to read `HKLM\SYSTEM\CurrentControlSet\Control\Lsa` for NTLM restrictions, audit settings, and authentication policies. | Equivalent. |
+| **CARegistry** | ✅ `caregistry` | Uses MS-RRP to read `HKLM\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration`. Collects enrollment endpoints and CA setting. | Equivalent. |
+| **DCRegistry** | ✅ `dcregistry` | MS-RRP reading DC-specific registry keys including LSA settings, certificate mappings, and DC configuration. | Equivalent. |
+| **LdapServices** | ✅ `ldapservices` | LDAP binds to check LDAP signing requirements and channel binding enforcement. | Equivalent. |
+| **WebClientService** | ✅ `webclient` | SMB to check WebClient service status via the `DAV RPC SERVICE` named pipe. | Equivalent. |
+| **CertServices** | ⚠️ `certservices` | HTTP probes against web enrollment endpoints to determine susceptibility to attacks. | Only works with password authentication due to library limitations, and missing review. |
+| **SmbInfo** | ⚠️ `smbinfo` | SMB negotiation to determine supported versions & MS-RRP to read SMB-related registry keys. | SMB negotiation not implemented yet - just the MS-RRP part (requires privilege). |
+
+> [!NOTE]
+> About **RDP/DCOM/PSRemote/LocalAdmin** - Sharphound doesn't seem to mind about these individually, and only uses them to select whether `GPOLocalGroup` and `LocalGroups` will run, therefore these aren't implemented in FlashIngestor to avoid confusion. In FlashIngestor `gpolocalgroup` always collects information about GPO changes to all of the 4 groups, and `localgroups` always enumerates all local groups.
+
 # **Three-Step Collection Process**
 
 **FlashIngestor** separates collection into three distinct phases:
