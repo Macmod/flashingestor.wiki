@@ -1,6 +1,4 @@
-# Interface Guide
-
-## Keybindings
+# Keybindings
 
 | Key | Action |
 |-----|--------|
@@ -14,11 +12,3 @@
 | <kbd>v</kbd> / <kbd>V</kbd> | Increase / Decrease Verbosity |
 
 Verbosity levels: Normal (0) → Verbose (1) → Debug (2). Can also be set at startup with `-v` or `-vv`.
-
----
-
-## See Also
-
-- [Configuration](Configuration)
-- [Home](Home)
-- [Object-Model](Object-Model)
