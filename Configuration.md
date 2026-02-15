@@ -42,6 +42,22 @@ FlashIngestor uses the following hardcoded timeouts for various network operatio
 
 ---
 
+## LDAP Connection
+
+These flags control the LDAP connection behavior during the ingestion step.
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--scheme` | string | `ldaps` | LDAP scheme: `ldap` (port 389) or `ldaps` (port 636). |
+| `--timeout` | duration | `30s` | LDAP connection timeout. Increase if working with a slow DC or network environment. |
+| `--verify` | bool | `false` | Verify LDAP TLS certificate (for LDAPS). Generally not needed for auditing purposes. |
+| `--start-tls` | bool | `false` | Negotiate StartTLS on plain LDAP connection (port 389) before authenticating. |
+
+> [!TIP]
+> If connecting via LDAPS (636) fails, FlashIngestor will automatically fall back to plain LDAP (389) when `ingestion.ldaps_to_ldap_fallback` is enabled in `config.yaml` (default: `true`).
+
+---
+
 ## Authentication (Ingestion)
 
 These flags control authentication for the LDAP ingestion step. At minimum, you must provide `--user` and one authentication method.
@@ -59,10 +75,11 @@ These flags control authentication for the LDAP ingestion step. At minimum, you 
 | `--key` | string | Path to PEM private key file for certificate-based authentication. |
 | `-k`, `--kerberos` | bool | Force Kerberos authentication instead of NTLM. |
 
-> [!NOTE]
-> For cross-domain authentication during trust recursion or forest search, only **password** and **NT hash** methods work over NTLM. Kerberos referral tickets are not yet implemented. See [Authentication](Authentication) for details.
 
 ---
+
+> [!WARNING]
+> When using Kerberos or certificates for ingestion, only DCs of the **same domain** as the user will be enumerated. Cross-domain ingestion requires NTLM (password/hash).
 
 ## Authentication (Remote Collection)
 
@@ -87,22 +104,6 @@ These flags provide separate credentials for remote collection. If not specified
 
 > [!WARNING]
 > When using Kerberos or certificates for remote collection, only computers in the **same domain** as the user will be authenticated. Cross-domain remote collection requires NTLM (password/hash).
-
----
-
-## LDAP Connection
-
-These flags control the LDAP connection behavior during the ingestion step.
-
-| Flag | Type | Default | Description |
-|------|------|---------|-------------|
-| `--scheme` | string | `ldaps` | LDAP scheme: `ldap` (port 389) or `ldaps` (port 636). |
-| `--timeout` | duration | `30s` | LDAP connection timeout. Increase if working with a slow DC or network environment. |
-| `--verify` | bool | `false` | Verify LDAP TLS certificate (for LDAPS). Generally not needed for auditing purposes. |
-| `--start-tls` | bool | `false` | Negotiate StartTLS on plain LDAP connection (port 389) before authenticating. |
-
-> [!TIP]
-> If connecting via LDAPS (636) fails, FlashIngestor will automatically fall back to plain LDAP (389) when `ingestion.ldaps_to_ldap_fallback` is enabled in `config.yaml` (default: `true`).
 
 ---
 
