@@ -7,8 +7,8 @@ Please note that `flashingestor` does not test the specified credentials until y
 | Supplied Credentials | Protocols | Details |
 |---------------------|-----------|---------|
 | Anonymous | SimpleBind | Ingestion step only. Requires `dSHeuristics` of `0000002` in the DirectoryServices object. May have limited visibility due to lack of Read ACEs. |
-| User + Password | NTLM or Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
-| User + NT Hash | NTLM or Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
+| User + Password | SimpleBind (`--simple-bind`), NTLM (default) or Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
+| User + NT Hash | NTLM (default) or Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
 | User + Kerberos Ticket | Kerberos (`-k`) | Uses existing TGT from ccache file (via `--ccache` or `KRB5CCNAME` environment variable). |
 | User + AES Key | Kerberos (`-k`) | Pass-the-key using AES128 or AES256 key. |
 | User + Certificate (PFX/PEM) | SChannel / PKINIT (`-k`) | Certificate-based authentication using PFX (PKCS#12) or PEM format. |
