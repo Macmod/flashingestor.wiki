@@ -4,7 +4,7 @@ Please note that `flashingestor` does not test the specified credentials until y
 
 # Supported Methods (Ingestion)
 
-| Supplied Credentials | Protocols | Details |
+| Supplied Credentials | Protocol Options | Details |
 |---------------------|-----------|---------|
 | Anonymous | SimpleBind | Requires `dSHeuristics` of `0000002` in the DirectoryServices object. May have limited visibility due to lack of Read ACEs. |
 | User + Password | SimpleBind (`--simple-bind`)<br>NTLM (default)<br>Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
@@ -15,7 +15,7 @@ Please note that `flashingestor` does not test the specified credentials until y
 
 # Supported Methods (Remote Collection)
 
-| Supplied Credentials | Protocols | Details |
+| Supplied Credentials | Protocol Options | Details |
 |---------------------|-----------|---------|
 | User + Password | NTLM (default)<br>Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
 | User + NT Hash | NTLM (default)<br>Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
