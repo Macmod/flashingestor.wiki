@@ -21,7 +21,7 @@ Please note that `flashingestor` does not test the specified credentials until y
 | User + NT Hash | NTLM (default)<br>Kerberos (`-k`) | Supports cross-domain authentication over NTLM. |
 | User + Kerberos Ticket | Kerberos (`-k`) | Uses existing TGT from ccache file (via `--ccache` or `KRB5CCNAME` environment variable). |
 | User + AES Key | Kerberos (`-k`) | Pass-the-key using AES128 or AES256 key. |
-| User + Certificate<br>(PFX/PEM) | SChannel<br>PKINIT (`-k`) | Certificate-based authentication using PFX (PKCS#12) or PEM format. |
+| User + Certificate<br>(PFX/PEM) | PKINIT | Certificate-based authentication using PFX (PKCS#12) or PEM format. |
 
 > [!NOTE]
 > Cross-domain authentication is currently limited to password and NT hash methods over NTLM. Kerberos-only methods (ticket, AES key) or certificate-based methods will only authenticate into computers part of the same domain as the specified user.
