@@ -52,9 +52,33 @@ These flags control the LDAP connection behavior during the ingestion step.
 | `--timeout` | duration | `30s` | LDAP connection timeout. Increase if working with a slow DC or network environment. |
 | `--verify` | bool | `false` | Verify LDAP TLS certificate (for LDAPS). Generally not needed for auditing purposes. |
 | `--start-tls` | bool | `false` | Negotiate StartTLS on plain LDAP connection (port 389) before authenticating. |
+| `--simple-bind` | bool | `false` | Use LDAP Simple Bind authentication instead of SASL (NTLM/Kerberos). Only works with password or anonymous authentication. |
 
 > [!TIP]
 > If connecting via LDAPS (636) fails, FlashIngestor will automatically fall back to plain LDAP (389) when `ingestion.ldaps_to_ldap_fallback` is enabled in `config.yaml` (default: `true`).
+
+---
+
+## LDAP Query Obfuscation
+
+These flags enable obfuscation of LDAP queries using the [ldapx](https://github.com/Macmod/ldapx) library.
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `-f`, `--ldapx-filter` | string | _(none)_ | LDAP filter obfuscation middleware chain. Each letter represents a transformation applied in sequence. |
+| `-a`, `--ldapx-attrs` | string | _(none)_ | LDAP attributes obfuscation middleware chain. |
+| `-b`, `--ldapx-basedn` | string | _(none)_ | LDAP base DN obfuscation middleware chain. |
+
+**Example:**
+```bash
+$ ./flashingestor --user admin@domain.corp --password Password@123 \
+  -f "OGDR" -a "Owp" -b "OX"
+```
+
+> [!NOTE]
+> When obfuscation is enabled, FlashIngestor will log both original and obfuscated queries at debug verbosity level (`-vv`). This allows you to verify the transformations being applied.
+>
+> Refer to the [ldapx documentation](https://github.com/Macmod/ldapx#middlewares) for the complete list of available middlewares and their detailed behavior.
 
 ---
 
