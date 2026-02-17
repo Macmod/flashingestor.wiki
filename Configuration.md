@@ -71,14 +71,16 @@ These flags enable obfuscation of LDAP queries using the [ldapx](https://github.
 
 **Example:**
 ```bash
-$ ./flashingestor --user admin@domain.corp --password Password@123 \
-  -f "OGDR" -a "Owp" -b "OX"
+$ ./flashingestor --user admin@domain.corp --password Password@123 -f OGDR -a Owp -b OX
 ```
 
+Refer to the [ldapx documentation](https://github.com/Macmod/ldapx#middlewares) for the complete list of available middlewares and their detailed behavior.
+
+> [!IMPORTANT]
+> Be aware that transforming LDAP queries, althugh safe, may be prone to error - not all obfuscation middlewares are completely stable, and using complex middleware chains may break queries in unexpected ways, leading to missing data in the final dump.
+
 > [!NOTE]
-> When obfuscation is enabled, FlashIngestor will log both original and obfuscated queries at debug verbosity level (`-vv`). This allows you to verify the transformations being applied.
->
-> Refer to the [ldapx documentation](https://github.com/Macmod/ldapx#middlewares) for the complete list of available middlewares and their detailed behavior.
+> When obfuscation is enabled, FlashIngestor will log both original and obfuscated queries at debug verbosity level (`-vv`). This allows you to verify the transformations being applied. 
 
 ---
 
