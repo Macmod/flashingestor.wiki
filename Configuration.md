@@ -163,12 +163,12 @@ The `queries` section defines LDAP searches executed during ingestion. Each quer
 | Name | Filter | Purpose |
 |------|--------|---------|
 | Configuration | `(objectClass=*)` | Collects PKI objects (CAs, cert templates, issuance policies) from Configuration partition |
-| Schema | `(|(name=ms-mc*wd)(name=ms-lap*))` | Detects LAPS schema extensions |
+| Schema | `(\|(name=ms-mc*wd)(name=ms-lap*))` | Detects LAPS schema extensions |
 | Domains | `(objectClass=domain)` | Domain partition roots |
 | Trusts | `(objectClass=trustedDomain)` | Trust relationships |
 | Containers | `(&(!(objectClass=groupPolicyContainer))(objectClass=container))` | Container objects (excluding GPOs) |
 | OrganizationalUnits | `(objectClass=organizationalUnit)` | OUs |
-| Users | `(|(&(objectCategory=person)(objectClass=user))(objectClass=msDS-ManagedServiceAccount)(objectClass=msDS-GroupManagedServiceAccount))` | Users, MSAs, and gMSAs |
+| Users | `(\|(&(objectCategory=person)(objectClass=user))(objectClass=msDS-ManagedServiceAccount)(objectClass=msDS-GroupManagedServiceAccount))` | Users, MSAs, and gMSAs |
 | Computers | `(&(sAMAccountType=805306369)(!(objectClass=msDS-GroupManagedServiceAccount))(!(objectClass=msDS-ManagedServiceAccount)))` | Computer objects (excluding MSA/gMSAs) |
 | Groups | `(objectClass=group)` | Security and distribution groups |
 | GroupPolicies | `(objectCategory=groupPolicyContainer)` | GPO objects |
